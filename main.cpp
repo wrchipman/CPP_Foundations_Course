@@ -1,3 +1,4 @@
+#include <cstring>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -14,6 +15,7 @@ void searchContacts(std::vector<Contact>& contacts);
 void editByName(std::vector<Contact>& contacts);
 void editContact(Contact& contact);
 void deleteContact(std::vector<Contact>& contacts);
+void freeNotes(std::vector<Contact>& contacts);
 
 int main() {
     std::vector<Contact> contacts{};
@@ -48,6 +50,7 @@ int main() {
                 break;
         }
     } while (choice != '6');
+    freeNotes(contacts);
     return 0;
 }
 
@@ -64,7 +67,10 @@ void addContact(std::vector<Contact>& contacts) {
     std::cout << "Email: ";
     std::getline(std::cin, contact.email);
     std::cout << "Notes: ";
-    std::getline(std::cin, contact.notes);
+    std::string text{};
+    std::getline(std::cin, text);
+    contact.notes = new char[notesSize]{};
+    std::strncpy(contact.notes, text.c_str(), notesSize - 1);
     contacts.push_back(contact);
     std::cout << "Added.\n";
 }
@@ -128,11 +134,20 @@ void editContact(Contact& contact) {
 }
 
 void deleteContact(std::vector<Contact>& contacts) {
-    const Contact* found{findContact(contacts, askName())};
+    Contact* found{findContact(contacts, askName())};
     if (found == nullptr) {
         std::cout << "Not found.\n";
         return;
     }
+    delete[] found->notes;  // before erase, while we still have the address
+    found->notes = nullptr;
     contacts.erase(contacts.begin() + (found - &contacts[0]));
     std::cout << "Deleted.\n";
+}
+
+void freeNotes(std::vector<Contact>& contacts) {
+    for (Contact& contact : contacts) {
+        delete[] contact.notes;
+        contact.notes = nullptr;
+    }
 }
