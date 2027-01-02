@@ -17,7 +17,7 @@ void searchContacts(std::vector<Contact>& contacts);
 void editByName(std::vector<Contact>& contacts);
 void editContact(Contact& contact);
 void deleteContact(std::vector<Contact>& contacts);
-void freeNotes(std::vector<Contact>& contacts);
+void duplicateContact(std::vector<Contact>& contacts);
 
 int main() {
     std::vector<Contact> contacts{};
@@ -42,23 +42,25 @@ int main() {
                 displayContacts(contacts);
                 break;
             case 6:
+                duplicateContact(contacts);
+                break;
+            case 7:
                 std::cout << "Goodbye.\n";
                 break;
             default:
                 std::cout << "Invalid choice.\n";
                 break;
         }
-    } while (choice != 6);
-    freeNotes(contacts);
+    } while (choice != 7);
     return 0;
 }
 
 void printMenu() {
-    std::cout << "\n1 Add\n2 Search\n3 Edit\n4 Delete\n5 Display all\n6 Quit\nChoice: ";
+    std::cout << "\n1 Add\n2 Search\n3 Edit\n4 Delete\n5 Display all\n6 Duplicate\n7 Quit\nChoice: ";
 }
 
 // Returns the menu number, 0 for anything that is not a number,
-// and 6 (quit) once input has ended.
+// and 7 (quit) once input has ended.
 int readChoice() {
     int choice{0};
     if (std::cin >> choice) {
@@ -67,7 +69,7 @@ int readChoice() {
         return choice;
     }
     if (std::cin.eof()) {
-        return 6;
+        return 7;
     }
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -109,11 +111,7 @@ void addContact(std::vector<Contact>& contacts) {
     std::cout << "Notes: ";
     std::string text{};
     std::getline(std::cin, text);
-    Contact contact{};
-    contact.setName(name);
-    contact.setPhone(phone);
-    contact.setEmail(email);
-    contact.setNotes(text);
+    Contact contact{name, phone, email, text};
     contacts.push_back(contact);
     std::cout << "Added.\n";
 }
@@ -185,13 +183,16 @@ void deleteContact(std::vector<Contact>& contacts) {
         std::cout << "Not found.\n";
         return;
     }
-    found->freeNotes();  // before erase, while we can still reach it
     contacts.erase(contacts.begin() + (found - &contacts[0]));
     std::cout << "Deleted.\n";
 }
 
-void freeNotes(std::vector<Contact>& contacts) {
-    for (Contact& contact : contacts) {
-        contact.freeNotes();
+void duplicateContact(std::vector<Contact>& contacts) {
+    const Contact* found{findContact(contacts, askName())};
+    if (found == nullptr) {
+        std::cout << "Not found.\n";
+        return;
     }
+    contacts.push_back(*found);  // safe even though found is in this vector
+    std::cout << "Duplicated.\n";
 }

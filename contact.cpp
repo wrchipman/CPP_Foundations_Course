@@ -1,6 +1,7 @@
 #include "contact.h"
 
 #include <cstring>
+#include <iostream>
 #include <stdexcept>
 
 bool isBlank(const std::string& text) {
@@ -9,6 +10,50 @@ bool isBlank(const std::string& text) {
 
 bool isValidEmail(const std::string& email) {
     return email.find('@') != std::string::npos;
+}
+
+Contact::Contact(const std::string& name, const std::string& phone,
+                 const std::string& email, const std::string& notes)
+    : m_name{name}, m_phone{phone}, m_email{email} {
+    // check before taking heap memory: a throw here skips the destructor
+    if (isBlank(name)) {
+        throw std::invalid_argument("name is required");
+    }
+    if (isBlank(phone)) {
+        throw std::invalid_argument("phone is required");
+    }
+    if (!isValidEmail(email)) {
+        throw std::invalid_argument("email needs an @");
+    }
+    setNotes(notes);
+}
+
+Contact::~Contact() {
+    std::cout << "[destroyed: " << m_name << "]\n";  // temporary
+    delete[] m_notes;
+}
+
+Contact::Contact(const Contact& other)
+    : m_name{other.m_name}, m_phone{other.m_phone}, m_email{other.m_email} {
+    if (other.m_notes != nullptr) {
+        setNotes(other.m_notes);
+    }
+}
+
+Contact& Contact::operator=(const Contact& other) {
+    if (this != &other) {
+        char* fresh{nullptr};
+        if (other.m_notes != nullptr) {
+            fresh = new char[notesSize]{};
+            std::strncpy(fresh, other.m_notes, notesSize - 1);
+        }
+        delete[] m_notes;
+        m_notes = fresh;
+        m_name = other.m_name;
+        m_phone = other.m_phone;
+        m_email = other.m_email;
+    }
+    return *this;
 }
 
 std::string Contact::getName() const {
@@ -52,12 +97,8 @@ void Contact::setEmail(const std::string& email) {
 }
 
 void Contact::setNotes(const std::string& notes) {
-    freeNotes();
-    m_notes = new char[notesSize]{};
-    std::strncpy(m_notes, notes.c_str(), notesSize - 1);
-}
-
-void Contact::freeNotes() {
+    char* fresh{new char[notesSize]{}};
+    std::strncpy(fresh, notes.c_str(), notesSize - 1);
     delete[] m_notes;
-    m_notes = nullptr;
+    m_notes = fresh;
 }

@@ -8,6 +8,14 @@ bool isValidEmail(const std::string& email);
 
 class Contact {
 public:
+    Contact() = default;
+    // Throws std::invalid_argument for the same values the setters refuse.
+    Contact(const std::string& name, const std::string& phone,
+            const std::string& email, const std::string& notes);
+    ~Contact();
+    Contact(const Contact& other);
+    Contact& operator=(const Contact& other);
+
     std::string getName() const;
     std::string getPhone() const;
     std::string getEmail() const;
@@ -19,11 +27,9 @@ public:
     void setEmail(const std::string& email);
     void setNotes(const std::string& notes);
 
-    void freeNotes();
-
 private:
     std::string m_name{};
     std::string m_phone{};
     std::string m_email{};
-    char* m_notes{nullptr};  // owned by the element in the vector
+    char* m_notes{nullptr};  // owned by this object
 };
