@@ -1,4 +1,5 @@
 #pragma once
+#include <ostream>
 #include <string>
 
 constexpr int notesSize{256};
@@ -15,6 +16,11 @@ public:
     ~Contact();
     Contact(const Contact& other);
     Contact& operator=(const Contact& other);
+
+    // Both look at the name only, so they always agree.
+    bool operator==(const Contact& other) const;
+    bool operator<(const Contact& other) const;
+    friend std::ostream& operator<<(std::ostream& out, const Contact& contact);
 
     std::string getName() const;
     std::string getPhone() const;

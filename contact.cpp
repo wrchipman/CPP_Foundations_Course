@@ -56,6 +56,20 @@ Contact& Contact::operator=(const Contact& other) {
     return *this;
 }
 
+bool Contact::operator==(const Contact& other) const {
+    return m_name == other.m_name;
+}
+
+bool Contact::operator<(const Contact& other) const {
+    return m_name < other.m_name;
+}
+
+std::ostream& operator<<(std::ostream& out, const Contact& contact) {
+    out << contact.m_name << " | " << contact.m_phone << " | "
+        << contact.m_email << " | " << contact.getNotes();
+    return out;
+}
+
 std::string Contact::getName() const {
     return m_name;
 }

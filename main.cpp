@@ -8,7 +8,6 @@ void printMenu();
 void addContact(std::vector<Contact>& contacts);
 void displayContacts(const std::vector<Contact>& contacts);
 Contact* findContact(std::vector<Contact>& contacts, const std::string& name);
-void printContact(const Contact& contact);
 std::string askName();
 bool askRequired(const std::string& prompt, std::string& value);
 bool askEmail(const std::string& prompt, std::string& email);
@@ -122,8 +121,7 @@ void displayContacts(const std::vector<Contact>& contacts) {
         return;
     }
     for (std::size_t i{0}; i < contacts.size(); ++i) {
-        std::cout << i + 1 << ". ";
-        printContact(contacts[i]);
+        std::cout << i + 1 << ". " << contacts[i] << "\n";
     }
 }
 
@@ -134,11 +132,6 @@ Contact* findContact(std::vector<Contact>& contacts, const std::string& name) {
         }
     }
     return nullptr;
-}
-
-void printContact(const Contact& contact) {
-    std::cout << contact.getName() << " | " << contact.getPhone() << " | "
-              << contact.getEmail() << " | " << contact.getNotes() << "\n";
 }
 
 std::string askName() {
@@ -154,7 +147,7 @@ void searchContacts(std::vector<Contact>& contacts) {
         std::cout << "Not found.\n";
         return;
     }
-    printContact(*found);
+    std::cout << *found << "\n";
 }
 
 void editByName(std::vector<Contact>& contacts) {
