@@ -11,6 +11,11 @@ void displayContacts(const std::vector<Contact>& contacts);
 Contact* findContact(std::vector<Contact>& contacts, const std::string& name);
 void printContact(const Contact& contact);
 std::string askName();
+bool isBlank(const std::string& text);
+bool isValidEmail(const std::string& email);
+bool askRequired(const std::string& prompt, std::string& value);
+bool askEmail(const std::string& prompt, std::string& email);
+int readChoice();
 void searchContacts(std::vector<Contact>& contacts);
 void editByName(std::vector<Contact>& contacts);
 void editContact(Contact& contact);
@@ -19,37 +24,34 @@ void freeNotes(std::vector<Contact>& contacts);
 
 int main() {
     std::vector<Contact> contacts{};
-    char choice{};
+    int choice{};
     do {
         printMenu();
-        choice = '6';  // if input ends, quit
-        std::cin >> choice;
-        // throw away the rest of the menu line so getline starts clean
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        choice = readChoice();
         switch (choice) {
-            case '1':
+            case 1:
                 addContact(contacts);
                 break;
-            case '2':
+            case 2:
                 searchContacts(contacts);
                 break;
-            case '3':
+            case 3:
                 editByName(contacts);
                 break;
-            case '4':
+            case 4:
                 deleteContact(contacts);
                 break;
-            case '5':
+            case 5:
                 displayContacts(contacts);
                 break;
-            case '6':
+            case 6:
                 std::cout << "Goodbye.\n";
                 break;
             default:
                 std::cout << "Invalid choice.\n";
                 break;
         }
-    } while (choice != '6');
+    } while (choice != 6);
     freeNotes(contacts);
     return 0;
 }
@@ -58,14 +60,61 @@ void printMenu() {
     std::cout << "\n1 Add\n2 Search\n3 Edit\n4 Delete\n5 Display all\n6 Quit\nChoice: ";
 }
 
+// Returns the menu number, 0 for anything that is not a number,
+// and 6 (quit) once input has ended.
+int readChoice() {
+    int choice{0};
+    if (std::cin >> choice) {
+        // throw away the rest of the menu line so getline starts clean
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return choice;
+    }
+    if (std::cin.eof()) {
+        return 6;
+    }
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    return 0;
+}
+
+bool isBlank(const std::string& text) {
+    return text.find_first_not_of(" \t") == std::string::npos;
+}
+
+bool isValidEmail(const std::string& email) {
+    return email.find('@') != std::string::npos;
+}
+
+// Repeats the prompt until the line is not blank. False if input ends.
+bool askRequired(const std::string& prompt, std::string& value) {
+    while (true) {
+        std::cout << prompt;
+        if (!std::getline(std::cin, value)) {
+            return false;
+        }
+        if (!isBlank(value)) {
+            return true;
+        }
+        std::cout << "This field is required.\n";
+    }
+}
+
+bool askEmail(const std::string& prompt, std::string& email) {
+    while (askRequired(prompt, email)) {
+        if (isValidEmail(email)) {
+            return true;
+        }
+        std::cout << "An email needs an @.\n";
+    }
+    return false;
+}
+
 void addContact(std::vector<Contact>& contacts) {
     Contact contact{};
-    std::cout << "Full name: ";
-    std::getline(std::cin, contact.name);
-    std::cout << "Phone: ";
-    std::getline(std::cin, contact.phone);
-    std::cout << "Email: ";
-    std::getline(std::cin, contact.email);
+    if (!askRequired("Full name: ", contact.name) ||
+        !askRequired("Phone: ", contact.phone) || !askEmail("Email: ", contact.email)) {
+        return;  // input ended, add nothing
+    }
     std::cout << "Notes: ";
     std::string text{};
     std::getline(std::cin, text);
@@ -126,10 +175,13 @@ void editByName(std::vector<Contact>& contacts) {
 }
 
 void editContact(Contact& contact) {
-    std::cout << "New phone: ";
-    std::getline(std::cin, contact.phone);
-    std::cout << "New email: ";
-    std::getline(std::cin, contact.email);
+    std::string phone{};
+    std::string email{};
+    if (!askRequired("New phone: ", phone) || !askEmail("New email: ", email)) {
+        return;  // input ended, change nothing
+    }
+    contact.phone = phone;
+    contact.email = email;
     std::cout << "Updated.\n";
 }
 
