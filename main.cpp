@@ -7,9 +7,13 @@
 void printMenu();
 void addContact(std::vector<Contact>& contacts);
 void displayContacts(const std::vector<Contact>& contacts);
-void searchContacts(const std::vector<Contact>& contacts);
-void editContact();
-void deleteContact();
+Contact* findContact(std::vector<Contact>& contacts, const std::string& name);
+void printContact(const Contact& contact);
+std::string askName();
+void searchContacts(std::vector<Contact>& contacts);
+void editByName(std::vector<Contact>& contacts);
+void editContact(Contact& contact);
+void deleteContact(std::vector<Contact>& contacts);
 
 int main() {
     std::vector<Contact> contacts{};
@@ -28,10 +32,10 @@ int main() {
                 searchContacts(contacts);
                 break;
             case '3':
-                editContact();
+                editByName(contacts);
                 break;
             case '4':
-                deleteContact();
+                deleteContact(contacts);
                 break;
             case '5':
                 displayContacts(contacts);
@@ -71,29 +75,64 @@ void displayContacts(const std::vector<Contact>& contacts) {
         return;
     }
     for (std::size_t i{0}; i < contacts.size(); ++i) {
-        const Contact& contact{contacts[i]};
-        std::cout << i + 1 << ". " << contact.name << " | " << contact.phone
-                  << " | " << contact.email << " | " << contact.notes << "\n";
+        std::cout << i + 1 << ". ";
+        printContact(contacts[i]);
     }
 }
 
-void searchContacts(const std::vector<Contact>& contacts) {
-    std::string target{};
-    std::cout << "Full name: ";
-    std::getline(std::cin, target);
-    for (std::size_t i{0}; i < contacts.size(); ++i) {
-        if (contacts[i].name == target) {
-            std::cout << "Found at number " << i + 1 << ".\n";
-            return;
+Contact* findContact(std::vector<Contact>& contacts, const std::string& name) {
+    for (Contact& contact : contacts) {
+        if (contact.name == name) {
+            return &contact;
         }
     }
-    std::cout << "Not found.\n";
+    return nullptr;
 }
 
-void editContact() {
-    std::cout << "Feature not yet implemented.\n";
+void printContact(const Contact& contact) {
+    std::cout << contact.name << " | " << contact.phone << " | " << contact.email
+              << " | " << contact.notes << "\n";
 }
 
-void deleteContact() {
-    std::cout << "Feature not yet implemented.\n";
+std::string askName() {
+    std::string name{};
+    std::cout << "Full name: ";
+    std::getline(std::cin, name);
+    return name;
+}
+
+void searchContacts(std::vector<Contact>& contacts) {
+    const Contact* found{findContact(contacts, askName())};
+    if (found == nullptr) {
+        std::cout << "Not found.\n";
+        return;
+    }
+    printContact(*found);
+}
+
+void editByName(std::vector<Contact>& contacts) {
+    Contact* found{findContact(contacts, askName())};
+    if (found == nullptr) {
+        std::cout << "Not found.\n";
+        return;
+    }
+    editContact(*found);
+}
+
+void editContact(Contact& contact) {
+    std::cout << "New phone: ";
+    std::getline(std::cin, contact.phone);
+    std::cout << "New email: ";
+    std::getline(std::cin, contact.email);
+    std::cout << "Updated.\n";
+}
+
+void deleteContact(std::vector<Contact>& contacts) {
+    const Contact* found{findContact(contacts, askName())};
+    if (found == nullptr) {
+        std::cout << "Not found.\n";
+        return;
+    }
+    contacts.erase(contacts.begin() + (found - &contacts[0]));
+    std::cout << "Deleted.\n";
 }
