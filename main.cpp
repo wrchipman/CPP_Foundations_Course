@@ -1,4 +1,3 @@
-#include <cstring>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -11,8 +10,6 @@ void displayContacts(const std::vector<Contact>& contacts);
 Contact* findContact(std::vector<Contact>& contacts, const std::string& name);
 void printContact(const Contact& contact);
 std::string askName();
-bool isBlank(const std::string& text);
-bool isValidEmail(const std::string& email);
 bool askRequired(const std::string& prompt, std::string& value);
 bool askEmail(const std::string& prompt, std::string& email);
 int readChoice();
@@ -77,14 +74,6 @@ int readChoice() {
     return 0;
 }
 
-bool isBlank(const std::string& text) {
-    return text.find_first_not_of(" \t") == std::string::npos;
-}
-
-bool isValidEmail(const std::string& email) {
-    return email.find('@') != std::string::npos;
-}
-
 // Repeats the prompt until the line is not blank. False if input ends.
 bool askRequired(const std::string& prompt, std::string& value) {
     while (true) {
@@ -110,16 +99,21 @@ bool askEmail(const std::string& prompt, std::string& email) {
 }
 
 void addContact(std::vector<Contact>& contacts) {
-    Contact contact{};
-    if (!askRequired("Full name: ", contact.name) ||
-        !askRequired("Phone: ", contact.phone) || !askEmail("Email: ", contact.email)) {
+    std::string name{};
+    std::string phone{};
+    std::string email{};
+    if (!askRequired("Full name: ", name) || !askRequired("Phone: ", phone) ||
+        !askEmail("Email: ", email)) {
         return;  // input ended, add nothing
     }
     std::cout << "Notes: ";
     std::string text{};
     std::getline(std::cin, text);
-    contact.notes = new char[notesSize]{};
-    std::strncpy(contact.notes, text.c_str(), notesSize - 1);
+    Contact contact{};
+    contact.setName(name);
+    contact.setPhone(phone);
+    contact.setEmail(email);
+    contact.setNotes(text);
     contacts.push_back(contact);
     std::cout << "Added.\n";
 }
@@ -137,7 +131,7 @@ void displayContacts(const std::vector<Contact>& contacts) {
 
 Contact* findContact(std::vector<Contact>& contacts, const std::string& name) {
     for (Contact& contact : contacts) {
-        if (contact.name == name) {
+        if (contact.getName() == name) {
             return &contact;
         }
     }
@@ -145,8 +139,8 @@ Contact* findContact(std::vector<Contact>& contacts, const std::string& name) {
 }
 
 void printContact(const Contact& contact) {
-    std::cout << contact.name << " | " << contact.phone << " | " << contact.email
-              << " | " << contact.notes << "\n";
+    std::cout << contact.getName() << " | " << contact.getPhone() << " | "
+              << contact.getEmail() << " | " << contact.getNotes() << "\n";
 }
 
 std::string askName() {
@@ -180,8 +174,8 @@ void editContact(Contact& contact) {
     if (!askRequired("New phone: ", phone) || !askEmail("New email: ", email)) {
         return;  // input ended, change nothing
     }
-    contact.phone = phone;
-    contact.email = email;
+    contact.setPhone(phone);
+    contact.setEmail(email);
     std::cout << "Updated.\n";
 }
 
@@ -191,15 +185,13 @@ void deleteContact(std::vector<Contact>& contacts) {
         std::cout << "Not found.\n";
         return;
     }
-    delete[] found->notes;  // before erase, while we still have the address
-    found->notes = nullptr;
+    found->freeNotes();  // before erase, while we can still reach it
     contacts.erase(contacts.begin() + (found - &contacts[0]));
     std::cout << "Deleted.\n";
 }
 
 void freeNotes(std::vector<Contact>& contacts) {
     for (Contact& contact : contacts) {
-        delete[] contact.notes;
-        contact.notes = nullptr;
+        contact.freeNotes();
     }
 }
