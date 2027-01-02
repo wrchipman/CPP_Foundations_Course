@@ -36,6 +36,41 @@
             "problemMatcher": []
         },
         {
+            "label": "build project",
+            "type": "shell",
+            "command": "g++ -std=c++17 -Wall -Wextra -g *.cpp -o \"${workspaceFolder}/build/app\"",
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "windows": {
+                "command": "g++ -std=c++17 -Wall -Wextra -g (Get-ChildItem *.cpp).Name -o \"${workspaceFolder}\\build\\app.exe\"",
+                "options": {
+                    "cwd": "${fileDirname}",
+                    "shell": {
+                        "executable": "powershell.exe",
+                        "args": ["-NoProfile", "-Command"]
+                    }
+                }
+            },
+            "group": "build",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "run project",
+            "type": "process",
+            "command": "${workspaceFolder}/build/app",
+            "windows": {
+                "command": "${workspaceFolder}\\build\\app.exe"
+            },
+            "dependsOn": "build project",
+            "presentation": {
+                "focus": true
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "memory check (Mac, Linux, Codespaces)",
             "type": "shell",
             "command": "g++ -std=c++17 -Wall -Wextra -g -fsanitize=address \"${file}\" -o build/checked && ./build/checked",
