@@ -1,19 +1,17 @@
 #include <iostream>
 #include <limits>
 #include <string>
-
-const int maxContacts{100};
+#include <vector>
 
 void printMenu();
-void addContact(std::string names[], int& count);
-void displayContacts(const std::string names[], int count);
-void searchContacts(const std::string names[], int count);
+void addContact(std::vector<std::string>& names);
+void displayContacts(const std::vector<std::string>& names);
+void searchContacts(const std::vector<std::string>& names);
 void editContact();
 void deleteContact();
 
 int main() {
-    std::string names[maxContacts]{};
-    int count{0};
+    std::vector<std::string> names{};
     char choice{};
     do {
         printMenu();
@@ -23,10 +21,10 @@ int main() {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         switch (choice) {
             case '1':
-                addContact(names, count);
+                addContact(names);
                 break;
             case '2':
-                searchContacts(names, count);
+                searchContacts(names);
                 break;
             case '3':
                 editContact();
@@ -35,7 +33,7 @@ int main() {
                 deleteContact();
                 break;
             case '5':
-                displayContacts(names, count);
+                displayContacts(names);
                 break;
             case '6':
                 std::cout << "Goodbye.\n";
@@ -52,32 +50,29 @@ void printMenu() {
     std::cout << "\n1 Add\n2 Search\n3 Edit\n4 Delete\n5 Display all\n6 Quit\nChoice: ";
 }
 
-void addContact(std::string names[], int& count) {
-    if (count >= maxContacts) {
-        std::cout << "The contact list is full.\n";
-        return;
-    }
+void addContact(std::vector<std::string>& names) {
+    std::string name{};
     std::cout << "Full name: ";
-    std::getline(std::cin, names[count]);
-    ++count;
+    std::getline(std::cin, name);
+    names.push_back(name);
     std::cout << "Added.\n";
 }
 
-void displayContacts(const std::string names[], int count) {
-    if (count == 0) {
+void displayContacts(const std::vector<std::string>& names) {
+    if (names.empty()) {
         std::cout << "No contacts yet.\n";
         return;
     }
-    for (int i{0}; i < count; ++i) {
+    for (std::size_t i{0}; i < names.size(); ++i) {
         std::cout << i + 1 << ". " << names[i] << "\n";
     }
 }
 
-void searchContacts(const std::string names[], int count) {
+void searchContacts(const std::vector<std::string>& names) {
     std::string target{};
     std::cout << "Full name: ";
     std::getline(std::cin, target);
-    for (int i{0}; i < count; ++i) {
+    for (std::size_t i{0}; i < names.size(); ++i) {
         if (names[i] == target) {
             std::cout << "Found at number " << i + 1 << ".\n";
             return;
