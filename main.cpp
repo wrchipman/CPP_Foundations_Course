@@ -2,16 +2,17 @@
 #include <limits>
 #include <string>
 #include <vector>
+#include "contact.h"
 
 void printMenu();
-void addContact(std::vector<std::string>& names);
-void displayContacts(const std::vector<std::string>& names);
-void searchContacts(const std::vector<std::string>& names);
+void addContact(std::vector<Contact>& contacts);
+void displayContacts(const std::vector<Contact>& contacts);
+void searchContacts(const std::vector<Contact>& contacts);
 void editContact();
 void deleteContact();
 
 int main() {
-    std::vector<std::string> names{};
+    std::vector<Contact> contacts{};
     char choice{};
     do {
         printMenu();
@@ -21,10 +22,10 @@ int main() {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         switch (choice) {
             case '1':
-                addContact(names);
+                addContact(contacts);
                 break;
             case '2':
-                searchContacts(names);
+                searchContacts(contacts);
                 break;
             case '3':
                 editContact();
@@ -33,7 +34,7 @@ int main() {
                 deleteContact();
                 break;
             case '5':
-                displayContacts(names);
+                displayContacts(contacts);
                 break;
             case '6':
                 std::cout << "Goodbye.\n";
@@ -50,30 +51,38 @@ void printMenu() {
     std::cout << "\n1 Add\n2 Search\n3 Edit\n4 Delete\n5 Display all\n6 Quit\nChoice: ";
 }
 
-void addContact(std::vector<std::string>& names) {
-    std::string name{};
+void addContact(std::vector<Contact>& contacts) {
+    Contact contact{};
     std::cout << "Full name: ";
-    std::getline(std::cin, name);
-    names.push_back(name);
+    std::getline(std::cin, contact.name);
+    std::cout << "Phone: ";
+    std::getline(std::cin, contact.phone);
+    std::cout << "Email: ";
+    std::getline(std::cin, contact.email);
+    std::cout << "Notes: ";
+    std::getline(std::cin, contact.notes);
+    contacts.push_back(contact);
     std::cout << "Added.\n";
 }
 
-void displayContacts(const std::vector<std::string>& names) {
-    if (names.empty()) {
+void displayContacts(const std::vector<Contact>& contacts) {
+    if (contacts.empty()) {
         std::cout << "No contacts yet.\n";
         return;
     }
-    for (std::size_t i{0}; i < names.size(); ++i) {
-        std::cout << i + 1 << ". " << names[i] << "\n";
+    for (std::size_t i{0}; i < contacts.size(); ++i) {
+        const Contact& contact{contacts[i]};
+        std::cout << i + 1 << ". " << contact.name << " | " << contact.phone
+                  << " | " << contact.email << " | " << contact.notes << "\n";
     }
 }
 
-void searchContacts(const std::vector<std::string>& names) {
+void searchContacts(const std::vector<Contact>& contacts) {
     std::string target{};
     std::cout << "Full name: ";
     std::getline(std::cin, target);
-    for (std::size_t i{0}; i < names.size(); ++i) {
-        if (names[i] == target) {
+    for (std::size_t i{0}; i < contacts.size(); ++i) {
+        if (contacts[i].name == target) {
             std::cout << "Found at number " << i + 1 << ".\n";
             return;
         }
